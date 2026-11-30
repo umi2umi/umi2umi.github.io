@@ -261,7 +261,7 @@ function card(v) { const oc = OUTCOME[v.outcome];
     <div class="body"><div class="ttl">${esc(ep(v))}</div></div></article>`; }
 function notesFor(t, k, bl) { const n = bl.map(b => { const x = NOTES[`${t.key}|${k}|${b}`]; return x ? `<li>${esc(x)}</li>` : ''; }).filter(Boolean); return n.length ? `<ul class="notes">${n.join('')}</ul>` : ''; }
 function missing(t, ks) { const m = Object.keys(NOTES).filter(key => key.startsWith(t.key + '|') && (!S.sub || key.split('|')[1] === S.sub) && !L.some(v => v.t === t && v.strategy === key.split('|')[1] && v.budget === key.split('|')[2])); if (!m.length) return '';
-  return `<section class="grp miss"><div class="ghead"><h3>${esc(t.name)}<span class="sub">No footage</span></h3></div><ul class="notes">${m.map(key => { const [, k, b] = key.split('|'); return `<li><b>${esc(SNAME[k] || k)}${b !== 'source' ? ' · ' + esc(b) : ''}</b>${paperRate(t, k, b) != null ? ` · paper ${paperRate(t, k, b)}%` : ''} — ${esc(NOTES[key])}</li>`; }).join('')}</ul></section>`; }
+  return `<section class="grp miss"><div class="ghead"><h3>${esc(t.name)}<span class="sub">No footage</span></h3></div><ul class="notes">${m.map(key => { const [, k, b] = key.split('|'); return `<li><b>${esc(SNAME[k] || k)}${b !== 'source' ? ' · ' + esc(b) : ''}</b> — ${esc(NOTES[key])}</li>`; }).join('')}</ul></section>`; }
 function paperRate(t, k, b) { const r = t.rates && t.rates[k] && t.rates[k][b]; return r == null ? null : r; }
 function render() { const scope = L.filter(inScope);
   const outs = ['success', 'failure', 'unscored'].filter(o => scope.some(v => v.outcome === o));
@@ -288,7 +288,7 @@ function render() { const scope = L.filter(inScope);
         BUDGETS.filter(b => ga.some(v => v.budget === b)).forEach(b => { const gb = ga.filter(v => v.budget === b), g = sel.filter(v => v.t === t && v.strategy === k && v.budget === b); if (!g.length) return;
           const s = succ(gb); g.forEach(v => SHOWN.push(v.i)); const pr = paperRate(t, k, b);
           h += `<section class="grp"><div class="ghead"><h3><span class="sw" style="background:${SCOL[k]}"></span>${esc(t.name)}<span class="sub">${esc(SNAME[k])}${b !== 'source' ? ' · ' + esc(b) : ''}</span></h3><span class="w">${g.length === gb.length ? plural(gb.length, 'clip') : `${g.length} of ${plural(gb.length, 'clip')}`}</span>
-            <span class="rate">${s.d ? `<span class="sr"><span class="bar"><i style="width:${Math.round(100 * s.n / s.d)}%"></i></span><b>${s.n}/${s.d}</b> succeed</span>` : ''}${pr != null ? `<span class="tm">paper <b>${pr}%</b></span>` : ''}</span>
+            <span class="rate">${s.d ? `<span class="sr"><span class="bar"><i style="width:${Math.round(100 * s.n / s.d)}%"></i></span><b>${s.n}/${s.d}</b> succeed</span>` : ''}</span>
             ${notesFor(t, k, [b])}</div><div class="cards">${g.map(card).join('')}</div></section>`; }); });
       const miss = missing(t, ks); if (miss && (!S.task || S.task === t.key)) h += miss; }); });
   $('groups').innerHTML = h || '<p class="empty">No rollouts match.</p>';
